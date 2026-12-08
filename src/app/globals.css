@@ -1,0 +1,436 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space-grotesk);
+  --font-mono: var(--font-jetbrains);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-cyan-glow: var(--cyan-glow);
+  --color-violet-glow: var(--violet-glow);
+  --color-emerald-glow: var(--emerald-glow);
+}
+
+:root {
+  --radius: 0.625rem;
+
+  /* CosmicWatch 3.0 palette — obsidian graphite + emerald */
+  --background: #080b09;
+  --foreground: #f1f4f0;
+  --card: #171d19;
+  --card-foreground: #eaf3ff;
+  --popover: #141a16;
+  --popover-foreground: #eaf3ff;
+  --primary: #20c968;
+  --primary-foreground: #04121a;
+  --secondary: #1b231e;
+  --secondary-foreground: #ccd6ce;
+  --muted: #121814;
+  --muted-foreground: #9aa69d;
+  --accent: #a3e635;
+  --accent-foreground: #0c0a1a;
+  --destructive: #f87171;
+  --border: rgba(74, 88, 78, 0.45);
+  --input: rgba(74, 88, 78, 0.45);
+  --ring: rgba(32, 201, 104, 0.55);
+  --sidebar: #0d120f;
+  --sidebar-foreground: #9aa69d;
+  --sidebar-primary: #20c968;
+  --sidebar-primary-foreground: #04121a;
+  --sidebar-accent: #1b231e;
+  --sidebar-accent-foreground: #eaf3ff;
+  --sidebar-border: rgba(74, 88, 78, 0.35);
+  --sidebar-ring: rgba(32, 201, 104, 0.55);
+
+  --chart-1: #20c968;
+  --chart-2: #a3e635;
+  --chart-3: #4ade80;
+  --chart-4: #f1f4f0;
+  --chart-5: #86efac;
+
+  --cyan-glow: #20c968;
+  --violet-glow: #a3e635;
+  --emerald-glow: #34d399;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-feature-settings: "cv02", "cv03", "cv04";
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(32, 201, 104, 0.3);
+  color: #f1f4f0;
+}
+
+/* ============================================================
+   COSMIC BACKDROP — layered nebula + starfield (pure CSS, GPU
+   friendly: only opacity/transform animate, all layers are
+   position:fixed and pointer-events:none)
+   ============================================================ */
+
+.cosmic-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 60% at 12% -12%, rgba(32, 201, 104, 0.06), transparent 58%),
+    radial-gradient(ellipse 75% 55% at 96% 6%, rgba(163, 230, 53, 0.04), transparent 55%),
+    radial-gradient(ellipse 60% 45% at 78% 42%, rgba(74, 222, 128, 0.03), transparent 60%),
+    radial-gradient(ellipse 95% 65% at 50% 118%, rgba(32, 201, 104, 0.05), transparent 62%),
+    linear-gradient(180deg, #070a08 0%, #0a0f0c 45%, #060907 100%);
+}
+
+/* Nebula clouds — soft radial gradients, NO filter:blur (a 90px blur on
+   full-screen animated layers forced constant GPU repaints and caused
+   measurable scroll jank; the gradients are already soft). */
+.cosmic-nebula {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cosmic-nebula::before,
+.cosmic-nebula::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.cosmic-nebula::before {
+  width: 55vw;
+  height: 55vw;
+  left: -18vw;
+  top: -22vw;
+  background: radial-gradient(circle, rgba(32, 201, 104, 0.07) 0%, rgba(32, 201, 104, 0.03) 30%, rgba(32, 201, 104, 0.012) 55%, transparent 75%);
+  animation: nebula-drift-a 90s ease-in-out infinite alternate;
+}
+
+.cosmic-nebula::after {
+  width: 48vw;
+  height: 48vw;
+  right: -16vw;
+  top: 22vh;
+  background: radial-gradient(circle, rgba(163, 230, 53, 0.05) 0%, rgba(163, 230, 53, 0.022) 30%, rgba(163, 230, 53, 0.01) 55%, transparent 75%);
+  animation: nebula-drift-b 120s ease-in-out infinite alternate;
+}
+
+@keyframes nebula-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(9vw, 7vh, 0) scale(1.12); }
+}
+
+@keyframes nebula-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.05); }
+  to { transform: translate3d(-8vw, -6vh, 0) scale(1); }
+}
+
+/* Star layer 1 — dense faint stars, static */
+.cosmic-stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgba(255, 255, 255, 0.65) 50%, transparent 51%),
+    radial-gradient(1px 1px at 34% 68%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 12%, rgba(255, 255, 255, 0.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 71% 42%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 86% 76%, rgba(255, 255, 255, 0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 23% 88%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 93% 28%, rgba(255, 255, 255, 0.45) 50%, transparent 51%),
+    radial-gradient(1px 1px at 45% 35%, rgba(255, 255, 255, 0.3) 50%, transparent 51%),
+    radial-gradient(1px 1px at 64% 90%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 8% 55%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 30% 5%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 52% 60%, rgba(255, 255, 255, 0.3) 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 8%, rgba(255, 255, 255, 0.45) 50%, transparent 51%),
+    radial-gradient(1px 1px at 5% 80%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+    radial-gradient(1px 1px at 97% 60%, rgba(255, 255, 255, 0.3) 50%, transparent 51%);
+  background-size: 640px 640px;
+}
+
+/* Star layer 2 — sparse bright stars that twinkle */
+.cosmic-stars-bright {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 18% 14%, rgba(165, 243, 252, 0.9) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 42% 48%, rgba(196, 181, 253, 0.85) 50%, transparent 51%),
+    radial-gradient(2px 2px at 67% 26%, rgba(255, 255, 255, 0.9) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 82% 62%, rgba(165, 243, 252, 0.8) 50%, transparent 51%),
+    radial-gradient(2px 2px at 28% 78%, rgba(255, 255, 255, 0.85) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 91% 12%, rgba(196, 181, 253, 0.75) 50%, transparent 51%),
+    radial-gradient(2px 2px at 9% 40%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 58% 84%, rgba(165, 243, 252, 0.75) 50%, transparent 51%);
+  background-size: 720px 720px;
+  animation: star-twinkle 7s ease-in-out infinite alternate;
+}
+
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.35; }
+}
+
+/* A faint eclipse arc — the "mission control" signature in the corner */
+.cosmic-eclipse {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  right: -140px;
+  top: -140px;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 35%, rgba(32, 201, 104, 0.1), transparent 55%),
+    radial-gradient(circle at 70% 70%, rgba(163, 230, 53, 0.07), transparent 60%);
+  box-shadow:
+    inset -14px -10px 40px rgba(32, 201, 104, 0.14),
+    inset 8px 8px 30px rgba(163, 230, 53, 0.08),
+    0 0 80px rgba(32, 201, 104, 0.05);
+}
+
+/* ============================================================
+   PANELS — frosted glass with a luminous top edge
+   ============================================================ */
+
+.panel {
+  position: relative;
+  /* opaque graphite fill — no backdrop-filter (scroll jank) */
+  background: linear-gradient(180deg, rgba(23, 29, 25, 0.98), rgba(13, 18, 15, 0.99));
+  border: 1px solid rgba(74, 88, 78, 0.42);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    inset 0 1px 0 rgba(163, 230, 53, 0.04),
+    0 24px 48px -24px rgba(0, 0, 0, 0.72);
+}
+
+/* luminous top edge */
+.panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(32, 201, 104, 0.45), rgba(163, 230, 53, 0.3), transparent);
+  pointer-events: none;
+}
+
+.panel-glow-emerald {
+  box-shadow:
+    inset 0 1px 0 rgba(163, 230, 53, 0.05),
+    0 0 0 1px rgba(32, 201, 104, 0.16),
+    0 12px 44px -14px rgba(32, 201, 104, 0.25);
+}
+
+.panel-glow-violet {
+  box-shadow:
+    inset 0 1px 0 rgba(163, 230, 53, 0.05),
+    0 0 0 1px rgba(163, 230, 53, 0.14),
+    0 12px 44px -14px rgba(163, 230, 53, 0.2);
+}
+
+.panel-glow-emerald {
+  box-shadow:
+    inset 0 1px 0 rgba(163, 230, 53, 0.05),
+    0 0 0 1px rgba(32, 201, 104, 0.16),
+    0 12px 44px -14px rgba(32, 201, 104, 0.25);
+}
+
+.text-glow-cyan {
+  text-shadow: 0 0 16px rgba(32, 201, 104, 0.35);
+}
+
+.text-glow-violet {
+  text-shadow: 0 0 16px rgba(163, 230, 53, 0.3);
+}
+
+/* Gradient headline text — the cosmic signature */
+.text-cosmic-gradient {
+  color: #f1f4f0;
+}
+
+/* Keyboard focus — always visible, never layout-shifting */
+:focus-visible {
+  outline: 2px solid rgba(32, 201, 104, 0.7);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Ambient background gradients (pure paint, no filters) */
+.panel-hairline {
+  background-image:
+    linear-gradient(180deg, rgba(32, 201, 104, 0.04), transparent 32%);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(74, 88, 78, 0.55);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(32, 201, 104, 0.5);
+}
+
+/* Data table */
+.cw-table th {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 14px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+.cw-table td {
+  padding: 10px 14px;
+  font-size: 13px;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(74, 88, 78, 0.25);
+}
+
+.cw-table tbody tr {
+  transition: background 120ms ease;
+}
+
+.cw-table tbody tr:hover {
+  background: rgba(32, 201, 104, 0.07);
+}
+
+.cw-table tbody tr.clickable {
+  cursor: pointer;
+}
+
+/* Numeric font for data values */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Recharts dark theme overrides */
+.recharts-cartesian-grid line {
+  stroke: rgba(74, 88, 78, 0.3);
+}
+
+.recharts-text {
+  fill: #9aa69d;
+  font-size: 11px;
+}
+
+.recharts-tooltip-wrapper {
+  outline: none;
+}
+
+/* Subtle pulse for status dots (decorative only) */
+@keyframes cw-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.cw-pulse {
+  animation: cw-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes cw-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cw-fade-up {
+  animation: cw-fade-up 360ms ease both;
+}
+
+/* Cosmic loader — orbiting rings */
+@keyframes cw-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.cw-orbit-ring {
+  animation: cw-orbit 2.6s linear infinite;
+}
+
+.cw-orbit-ring-rev {
+  animation: cw-orbit 4s linear infinite reverse;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .cosmic-nebula::before,
+  .cosmic-nebula::after,
+  .cosmic-stars-bright,
+  .cw-orbit-ring,
+  .cw-orbit-ring-rev,
+  .cw-pulse,
+  .cw-fade-up {
+    animation: none !important;
+  }
+}
