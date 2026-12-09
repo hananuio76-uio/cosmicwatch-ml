@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 // forwards validated JSON to ML_API_URL and relays the response.
 export const dynamic = "force-dynamic";
 
-const API_URL = process.env.ML_API_URL ?? "http://127.0.0.1:8000";
+const API_URL = process.env.ML_API_URL ?? "https://cosmicwatch-api.vercel.app";
 const TIMEOUT_MS = 10_000;
 
 export async function POST(request: Request) {
