@@ -20,7 +20,7 @@ The project applies Scikit-learn regression algorithms to investigate the predic
 
 ## Dataset
 
-The dataset contains 3,457 asteroid close-approach records.
+The dataset contains 3,461 asteroid close-approach records.
 
 Data source: NASA JPL Close-Approach Data API
 
@@ -140,10 +140,10 @@ The trained model accepts asteroid features and generates an estimated relative 
 
 | Model | MAE | RMSE | R² |
 |---|---:|---:|---:|
-| Linear Regression | 3.4161 | 4.5013 | 0.0838 |
-| Decision Tree | 5.0859 | 6.6795 | -1.0175 |
-| Random Forest | 3.5013 | 4.5362 | 0.0695 |
-| Gradient Boosting | 3.3514 | 4.3820 | 0.1317 |
+| Linear Regression | 3.4127 | 4.4991 | 0.0842 |
+| Decision Tree | 4.9503 | 6.4521 | -0.8834 |
+| Random Forest | 3.5223 | 4.5676 | 0.0561 |
+| Gradient Boosting | 3.3405 | 4.3769 | 0.1333 |
 
 ## Final Model Results
 
@@ -151,10 +151,10 @@ The tuned Gradient Boosting model achieved:
 
 | Metric | Result |
 |---|---:|
-| MAE | 3.3333 |
-| MSE | 19.0105 |
-| RMSE | 4.3601 |
-| R² Score | 0.1403 |
+| MAE | 3.3296 |
+| MSE | 19.0048 |
+| RMSE | 4.3594 |
+| R² Score | 0.1402 |
 
 Best hyperparameters:
 
@@ -169,7 +169,7 @@ Best hyperparameters:
 Clone the repository:
 
 ```bash
-git clone https://github.com/hananuio76-uio/cosmicwatch.git
+git clone https://github.com/hananuio76-uio/cosmicwatch-ml.git
 ```
 
 Install dependencies:

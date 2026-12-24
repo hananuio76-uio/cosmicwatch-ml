@@ -44,7 +44,7 @@ fabricated numbers.
 ## Architecture
 
 ```
-Python ETL (unchanged)                     ML pipeline (unchanged)
+Python ETL (unchanged)                     ML pipeline
 ──────────────────────                     ───────────────────────
 extract_all.py → asteroids_raw.json        preprocess.py → asteroid_ml_dataset.csv
 transform.py   → asteroids_clean.csv       train.py / tune.py / evaluate.py
@@ -67,7 +67,7 @@ load.py        → data/database/cosmicwatch.db      → ml/models/best_model.pk
 
 - **Node.js ≥ 20** (or Bun ≥ 1.1)
 - npm / bun
-- **Python ≥ 3.10** — only for the ML inference service
+- **Python ≥ 3.12** — required by the pinned ML/service dependencies (numpy 2.5.5)
 - The dataset files (already included): `db/cosmicwatch.db`, `db/asteroids_clean.csv`
 - ML artifacts (already included): `ml/models/*.pkl`, `ml/reports/*.csv`, `ml/data/asteroid_ml_dataset.csv`
 
@@ -108,33 +108,34 @@ curl -X POST http://localhost:8000/predict -H "Content-Type: application/json" \
 | --- | --- | --- | --- |
 | `ML_API_URL` | Next.js server (`/api/ml/predict`) | `http://127.0.0.1:8000` | URL of the FastAPI inference service |
 
-Copy `.env.example` to `.env` and adjust if needed. Never commit real `.env` files or secrets.
+Copy `.env.example` to `.env` only if you need to override the default. Never commit real `.env`
+files or secrets.
 
-## ML pipeline (existing project — unchanged)
+## ML pipeline
 
 ```bash
 cd ml
 pip install -r requirements.txt
-python preprocess.py     # build ml/data/asteroid_ml_dataset.csv from the cleaned dataset
+python preprocess.py     # build ml/data/asteroid_ml_dataset.csv from the source SQLite DB
 python train.py          # train + compare 4 baselines, save ml/models/*.pkl
 python tune.py           # GridSearchCV (108 combos × 5 folds), save best_model.pkl
 python evaluate.py       # final metrics + ml/reports/*.png
 ```
 
-Do **not** re-run these against the refreshed dataset unless you intend to replace the documented
-results — the dashboard displays the actual artifacts, including their modest performance.
+The checked-in artifacts are current for the 3,461-record dataset. Re-running these scripts
+regenerates them; the dashboard always displays the actual artifacts, including their modest
+performance.
 
 ## Machine-learning results (from the actual reports)
 
-- ML dataset: **3,457 records × 7 features** (`dist`, `dist_min`, `dist_max`, `h`, `year`, `month`,
-  `day`) → target **v_rel (km/s)**, no missing values. Note: the ML artifacts were trained on the
-  3,457-record extraction; the ETL dashboard now carries 3,461 records.
-- Chronological date-grouped split: **2,561 train / 896 test** (last 20% of approach dates,
+- ML dataset: **3,461 records × 7 features** (`dist`, `dist_min`, `dist_max`, `h`, `year`, `month`,
+  `day`) → target **v_rel (km/s)**, no missing values.
+- Chronological date-grouped split: **2,564 train / 897 test** (last 20% of approach dates,
   boundary 2025-08-10 → 2025-08-11, zero records straddling).
-- Baselines (test set): Linear Regression RMSE 4.5013 / R² 0.0838 · Random Forest 4.5362 / 0.0695 ·
-  Gradient Boosting 4.3820 / 0.1317 · Decision Tree 6.6795 / −1.0175.
-- **Tuned Gradient Boosting** (best_model.pkl): MAE 3.3333 · MSE 19.0105 · **RMSE 4.3601 km/s** ·
-  R² 0.1403 · best CV RMSE 4.6129.
+- Baselines (test set): Linear Regression RMSE 4.4991 / R² 0.0842 · Random Forest 4.5676 / 0.0561 ·
+  Gradient Boosting 4.3769 / 0.1333 · Decision Tree 6.4521 / −0.8834.
+- **Tuned Gradient Boosting** (best_model.pkl): MAE 3.3296 · MSE 19.0048 · **RMSE 4.3594 km/s** ·
+  R² 0.1402 · best CV RMSE 4.6167.
 - GridSearchCV: 108 combinations × 5 folds = 540 fits; best params `learning_rate=0.05`,
   `max_depth=2`, `min_samples_leaf=2`, `min_samples_split=2`, `n_estimators=100`.
 - **Honest reading:** R² ≈ 0.14 means the features explain ~14% of velocity variance — the model is
