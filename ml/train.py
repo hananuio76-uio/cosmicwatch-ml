@@ -98,7 +98,8 @@ for name, model in models.items():
 
     joblib.dump(
         pipeline,
-        MODEL_PATH / f"{model_name}.pkl"
+        MODEL_PATH / f"{model_name}.pkl",
+        compress=3
     )
 
     print(f"\n{name}")

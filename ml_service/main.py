@@ -12,6 +12,7 @@ Run locally:
   uvicorn main:app --host 0.0.0.0 --port 8000
 """
 
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
@@ -24,28 +25,37 @@ from pydantic import BaseModel, Field, model_validator
 FEATURE_ORDER = ["dist", "dist_min", "dist_max", "h", "year", "month", "day"]
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "models" / "best_model.pkl"
-
-app = FastAPI(
-    title="CosmicWatch ML Inference API",
-    version="1.0.0",
-    description="Serves the saved Tuned Gradient Boosting model for asteroid relative-velocity prediction.",
-)
+MODEL_PATH = BASE_DIR.parent / "ml" / "models" / "best_model.pkl"
 
 model = None
 model_error: Optional[str] = None
 
 
-@app.on_event("startup")
 def load_model():
     """Load the serialized model once; the service never trains."""
     global model, model_error
     try:
         model = joblib.load(MODEL_PATH)
+        model_error = None
         print(f"[ml-service] loaded {MODEL_PATH.name} -> {type(model).__name__}")
     except Exception as exc:  # noqa: BLE001
+        model = None
         model_error = f"Failed to load model: {exc}"
         print(f"[ml-service] {model_error}")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    load_model()
+    yield
+
+
+app = FastAPI(
+    title="CosmicWatch ML Inference API",
+    version="1.0.0",
+    description="Serves the saved Tuned Gradient Boosting model for asteroid relative-velocity prediction.",
+    lifespan=lifespan,
+)
 
 
 class PredictRequest(BaseModel):

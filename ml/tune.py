@@ -83,7 +83,8 @@ print(-grid_search.best_score_)
 
 joblib.dump(
     best_model,
-    MODEL_PATH / "best_model.pkl"
+    MODEL_PATH / "best_model.pkl",
+    compress=3
 )
 
 results = pd.DataFrame(grid_search.cv_results_)

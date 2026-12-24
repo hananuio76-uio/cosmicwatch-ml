@@ -2,6 +2,8 @@
 from pathlib import Path
 import pandas as pd
 import joblib
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
@@ -117,7 +119,7 @@ plt.title("Actual vs Predicted Asteroid Velocity")
 
 plt.tight_layout()
 plt.savefig(REPORT_PATH / "actual_vs_predicted.png")
-plt.show()
+plt.close()
 
 residuals = (
     predictions_data["Actual"]
@@ -140,7 +142,7 @@ plt.title("Residual Analysis - Tuned Model")
 
 plt.tight_layout()
 plt.savefig(REPORT_PATH / "residual_analysis.png")
-plt.show()
+plt.close()
 
 print("\nEvaluation Reports Saved Successfully!")
 print("\n------- EVALUATION COMPLETED -------")

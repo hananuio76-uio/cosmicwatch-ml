@@ -1,4 +1,5 @@
 
+from contextlib import closing
 import sqlite3
 from pathlib import Path
 import pandas as pd
@@ -11,14 +12,11 @@ DATA_PATH = BASE_DIR / "ml" / "data"
 
 DATA_PATH.mkdir(parents=True, exist_ok=True)
 
-connection = sqlite3.connect(DB_PATH)
-
-df = pd.read_sql_query(
-    "SELECT * FROM asteroid_approaches",
-    connection
-)
-
-connection.close()
+with closing(sqlite3.connect(DB_PATH)) as connection:
+    df = pd.read_sql_query(
+        "SELECT * FROM asteroid_approaches",
+        connection
+    )
 
 print("\n---------- COSMICWATCH ML PREPROCESSING -----------")
 
