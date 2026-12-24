@@ -23,6 +23,7 @@ import { Asteroids } from "./Asteroids";
 import { Trajectories } from "./Trajectories";
 import { SceneOverlay, type TimelineMonth } from "./SceneOverlay";
 import { useCosmicWatch } from "../store";
+import type { SimRef } from "./sim";
 
 interface CosmicSceneProps {
   compact?: boolean;
@@ -30,9 +31,9 @@ interface CosmicSceneProps {
 
 /* ---------- simulation clock: one accumulator drives everything ---------- */
 
-function SimClock({ sim }: { sim: { t: number; paused: boolean } }) {
+function SimClock({ onTick }: { onTick: (delta: number) => void }) {
   useFrame((_, delta) => {
-    if (!sim.paused && delta < 0.2) sim.t += delta; // clamp tab-switch jumps
+    onTick(delta);
   });
   return null;
 }
@@ -180,11 +181,14 @@ function LabelSync({
   labelEls: React.MutableRefObject<Map<number, HTMLDivElement | null>>;
 }) {
   const { camera, size } = useThree();
-  const v = useMemo(() => new THREE.Vector3(), []);
-  const camDir = useMemo(() => new THREE.Vector3(), []);
-  const toRock = useMemo(() => new THREE.Vector3(), []);
+  const scratch = useRef({
+    v: new THREE.Vector3(),
+    camDir: new THREE.Vector3(),
+    toRock: new THREE.Vector3(),
+  });
 
   useFrame(() => {
+    const { v, camDir, toRock } = scratch.current;
     const camDist = camera.position.length();
     camDir.copy(camera.position).negate().normalize();
     for (let i = 0; i < asteroids.length; i++) {
@@ -348,6 +352,10 @@ export default function CosmicScene({ compact = false }: CosmicSceneProps) {
   }, []);
 
   const sim = useRef({ t: 0, paused: false });
+  const tickSim = useCallback((delta: number) => {
+    const state = sim.current;
+    if (!state.paused && delta < 0.2) state.t += delta; // clamp tab-switch jumps
+  }, []);
   useEffect(() => {
     sim.current.paused = paused;
   }, [paused]);
@@ -492,7 +500,7 @@ export default function CosmicScene({ compact = false }: CosmicSceneProps) {
           gl.setClearColor("#050812", 0);
         }}
       >
-        <SimClock sim={sim.current} />
+        <SimClock onTick={tickSim} />
 
         {/* lighting: warm sun camera-side so the viewed hemisphere is lit */}
         <directionalLight position={[2.5, 2.0, 6.5]} intensity={3.1} color="#fff3e0" />
@@ -510,7 +518,7 @@ export default function CosmicScene({ compact = false }: CosmicSceneProps) {
         />
 
         <Suspense fallback={null}>
-          <Earth sim={sim.current} atmosphere={showAtmosphere} clouds={quality === "high"} quality={quality} />
+          <Earth sim={sim} atmosphere={showAtmosphere} clouds={quality === "high"} quality={quality} />
           <Trajectories asteroids={asteroids} selectedIndex={selectedIndex} visible={showTrajectories} />
           <Asteroids
             asteroids={asteroids}
@@ -518,7 +526,7 @@ export default function CosmicScene({ compact = false }: CosmicSceneProps) {
             hoverIndex={hoverIndex}
             onSelect={(i) => setSelectedKey(`${asteroids[i].record.des}:${asteroids[i].record.orbit_id}`)}
             onHover={setHoverIndex}
-            sim={sim.current}
+            sim={sim}
             quality={quality}
             registerRef={registerRef}
           />

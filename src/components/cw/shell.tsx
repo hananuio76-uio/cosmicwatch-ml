@@ -207,9 +207,12 @@ const NAV_GROUPS: { label: string; ids: ViewId[] }[] = [
   },
 ];
 
+const NAV_NUMBERS = new Map(
+  NAV_GROUPS.flatMap((group) => group.ids).map((id, index) => [id, String(index + 1).padStart(2, "0")])
+);
+
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const { view, setView } = useCosmicWatch();
-  let index = 0;
   return (
     <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 py-4">
       {NAV_GROUPS.map((group) => (
@@ -221,9 +224,8 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
             {group.ids.map((id) => {
               const item = NAV_ITEMS.find((n) => n.id === id);
               if (!item) return null;
-              index += 1;
               const active = view === id;
-              const num = String(index).padStart(2, "0");
+              const num = NAV_NUMBERS.get(id) ?? "";
               return (
                 <button
                   key={id}

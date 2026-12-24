@@ -93,7 +93,7 @@ export function MlInfoView() {
         <ul className="space-y-3 text-[12.5px] leading-relaxed text-slate-300">
           <li className="rounded-lg border border-slate-700/40 bg-slate-900/40 p-3.5">
             <span className="font-semibold text-amber-300">Weak explanatory power.</span> The tuned
-            model reaches R² ≈ {tuned ? fmt(tuned.r2, 4) : "0.14"} on held-out data — the seven features
+            model reaches R² ≈ {tuned ? fmt(tuned.r2, 4) : "0.1402"} on held-out data — the seven features
             capture only a small fraction of velocity variance. Relative velocity is mostly determined
             by each object&apos;s orbit, which is not part of the feature set.
           </li>
@@ -104,7 +104,7 @@ export function MlInfoView() {
           </li>
           <li className="rounded-lg border border-slate-700/40 bg-slate-900/40 p-3.5">
             <span className="font-semibold text-amber-300">Narrow temporal and physical scope.</span>{" "}
-            Training data covers 2024–2025 approaches within 0.05 AU with {reports?.dataset.rows.toLocaleString("en-US") ?? "3,457"}{" "}
+            Training data covers 2024–2025 approaches within 0.05 AU with {reports?.dataset.rows.toLocaleString("en-US") ?? "3,461"}{" "}
             records. Inputs outside the trained ranges (dist &gt; 0.05 AU, years far beyond 2025) are
             extrapolations.
           </li>
@@ -112,13 +112,6 @@ export function MlInfoView() {
             <span className="font-semibold text-amber-300">Not a hazard tool.</span> This is a
             historical data-science exercise on public catalog data. It is not live tracking, not
             orbit propagation and not a collision-risk assessment of any kind.
-          </li>
-          <li className="rounded-lg border border-slate-700/40 bg-slate-900/40 p-3.5">
-            <span className="font-semibold text-amber-300">Dataset vintage.</span> The ML artifacts were
-            trained on the {reports?.dataset.rows.toLocaleString("en-US") ?? "3,457"}-record extraction;
-            the ETL dashboard now carries 3,461 records. Retraining on the refreshed dataset is a
-            straightforward re-run of ml/train.py and ml/tune.py, deliberately not done automatically to
-            preserve the documented, reproducible results.
           </li>
         </ul>
       </Panel>

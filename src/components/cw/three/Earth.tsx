@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
+import type { SimRef } from "./sim";
 
 /* ---------- Fresnel atmosphere shader (rim glow) ---------- */
 
@@ -60,7 +61,7 @@ export function Atmosphere({ visible }: { visible: boolean }) {
 export const EARTH_GEOMETRY_R = 1;
 
 interface EarthProps {
-  sim: { t: number; paused: boolean };
+  sim: SimRef;
   atmosphere: boolean;
   clouds: boolean;
   quality: "high" | "low";
@@ -72,20 +73,24 @@ export function Earth({ sim, atmosphere, clouds, quality }: EarthProps) {
   // accumulated spin angle — delta-driven for perfectly smooth motion
   const spinRef = useRef(0);
 
-  const [dayMap, nightMap, topoMap, cloudMap] = useLoader(THREE.TextureLoader, [
+  const loadedTextures = useLoader(THREE.TextureLoader, [
     "/textures/earth-blue-marble.jpg",
     "/textures/earth-night.jpg",
     "/textures/earth-topology.png",
     "/textures/earth-clouds.png",
   ]);
+  const [dayMap, nightMap, topoMap, cloudMap] = loadedTextures;
+  const texturesRef = useRef(loadedTextures);
 
-  useMemo(() => {
-    for (const t of [dayMap, nightMap, topoMap, cloudMap]) {
+  useEffect(() => {
+    texturesRef.current = loadedTextures;
+    const [day, night, topo, cloud] = texturesRef.current;
+    for (const t of [day, night, topo, cloud]) {
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
     }
-    topoMap.colorSpace = THREE.NoColorSpace;
-  }, [dayMap, nightMap, topoMap, cloudMap]);
+    topo.colorSpace = THREE.NoColorSpace;
+  }, [loadedTextures]);
 
   const segments = quality === "high" ? 64 : 40;
 
@@ -93,7 +98,7 @@ export function Earth({ sim, atmosphere, clouds, quality }: EarthProps) {
   const TILT = (23.4 * Math.PI) / 180;
 
   useFrame((_, delta) => {
-    if (sim.paused) return;
+    if (sim.current.paused) return;
     // clamp huge deltas (tab switches) so rotation never jumps
     const d = Math.min(delta, 0.1);
     spinRef.current += d * 0.028;

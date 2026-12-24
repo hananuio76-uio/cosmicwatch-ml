@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { orbitPoint, type SceneAsteroid } from "@/lib/cw/scene";
+import type { SimRef } from "./sim";
 
 /* ---------- irregular rock geometry (displaced icosahedron) ---------- */
 
@@ -55,7 +56,7 @@ interface AsteroidProps {
   hovered: boolean;
   onSelect: (index: number) => void;
   onHover: (index: number | null) => void;
-  sim: { t: number; paused: boolean };
+  sim: SimRef;
   detail: number;
   registerRef: (index: number, obj: THREE.Group | null) => void;
 }
@@ -91,16 +92,17 @@ function Asteroid({
   }, [index]);
 
   useFrame(() => {
+    const state = sim.current;
     const g = groupRef.current;
     if (g) {
-      const u = asteroid.orbit.phase + asteroid.orbit.omega * sim.t;
+      const u = asteroid.orbit.phase + asteroid.orbit.omega * state.t;
       const p = orbitPoint(asteroid.orbit, u);
       g.position.set(p[0], p[1], p[2]);
     }
     const rock = rockRef.current;
-    if (rock && !sim.paused) {
-      rock.rotation.x = seedSpin.rx + sim.t * 0.12;
-      rock.rotation.y = seedSpin.ry + sim.t * 0.21;
+    if (rock && !state.paused) {
+      rock.rotation.x = seedSpin.rx + state.t * 0.12;
+      rock.rotation.y = seedSpin.ry + state.t * 0.21;
     }
   });
 
@@ -162,7 +164,7 @@ export function Asteroids({
   hoverIndex: number | null;
   onSelect: (index: number) => void;
   onHover: (index: number | null) => void;
-  sim: { t: number; paused: boolean };
+  sim: SimRef;
   quality: "high" | "low";
   registerRef: (index: number, obj: THREE.Group | null) => void;
 }) {
