@@ -10,7 +10,6 @@ import pandas as pd
 import numpy as np
 import sys
 
-# BASE = Path("/home/z/my-project")
 BASE = Path(__file__).resolve().parents[1]
 ML = BASE / "ml"
 OUT = BASE / "src/lib/cw/ml-reports.json"
@@ -144,11 +143,11 @@ out = {
     },
     "provenance": {
         "note": "All values computed from ml/reports/*.csv and ml/data/asteroid_ml_dataset.csv by scripts/gen_ml_reports.py.",
-        "datasetNote": "ML pipeline was trained on the 3,457-record extraction current at training time; the ETL dashboard now carries 3,461 records.",
+        "datasetNote": "ML pipeline artifacts and ETL dashboard both cover the current 3,461-record dataset.",
     },
 }
 
-OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
+OUT.write_bytes(json.dumps(out, indent=1).replace("\n", "\r\n").encode("utf-8"))
 print("wrote", OUT, OUT.stat().st_size, "bytes")
 print("rows:", out["dataset"]["rows"], "| train/test:", out["split"]["nTrain"], "/", out["split"]["nTest"])
 print("best hyper:", json.dumps(best["params"]), "cv rmse:", round(best["mean_cv_rmse"], 4))

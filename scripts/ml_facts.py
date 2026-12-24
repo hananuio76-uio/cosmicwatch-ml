@@ -1,8 +1,8 @@
 """Compute ML facts for the dashboard from the real ml/ artifacts (no fabrication)."""
-import pandas as pd, numpy as np, joblib, sys
+import pandas as pd, joblib, sys
 from pathlib import Path
 
-BASE = Path("/home/z/my-project")
+BASE = Path(__file__).resolve().parents[1]
 df = pd.read_csv(BASE / "ml/data/asteroid_ml_dataset.csv")
 
 print("rows:", len(df), "cols:", list(df.columns))

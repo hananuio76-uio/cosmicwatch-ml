@@ -1,11 +1,14 @@
 """Recompute the authoritative dashboard statistics from the synced dashboard DB."""
+from contextlib import closing
+from pathlib import Path
 import sqlite3, statistics, math
 
-con = sqlite3.connect("/home/z/my-project/db/cosmicwatch.db")
-rows = con.execute(
-    "SELECT des, cd, dist, v_rel, diameter, fullname FROM asteroid_approaches"
-).fetchall()
-con.close()
+DB_PATH = Path(__file__).resolve().parents[1] / "db" / "cosmicwatch.db"
+
+with closing(sqlite3.connect(DB_PATH)) as con:
+    rows = con.execute(
+        "SELECT des, cd, dist, v_rel, diameter, fullname FROM asteroid_approaches"
+    ).fetchall()
 
 dists = [r[2] for r in rows]
 vels = [r[3] for r in rows]
@@ -32,7 +35,7 @@ sdv = math.sqrt(sum((v - mv_) ** 2 for v in vels))
 pearson = cov / (sdd * sdv)
 
 # IQR outliers for velocity
-q = statistics.quantiles(vels, n=4)
+q = statistics.quantiles(vels, n=4, method="inclusive")
 iqr = q[2] - q[0]
 outliers = sum(1 for v in vels if v < q[0] - 1.5 * iqr or v > q[2] + 1.5 * iqr)
 

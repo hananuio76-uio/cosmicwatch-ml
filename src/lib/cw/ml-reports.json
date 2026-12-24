@@ -1461,6 +1461,6 @@
  },
  "provenance": {
   "note": "All values computed from ml/reports/*.csv and ml/data/asteroid_ml_dataset.csv by scripts/gen_ml_reports.py.",
-  "datasetNote": "ML pipeline was trained on the 3,457-record extraction current at training time; the ETL dashboard now carries 3,461 records."
+  "datasetNote": "ML pipeline artifacts and ETL dashboard both cover the current 3,461-record dataset."
  }
 }
