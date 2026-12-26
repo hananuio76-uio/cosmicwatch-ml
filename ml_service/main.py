@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field, model_validator
 FEATURE_ORDER = ["dist", "dist_min", "dist_max", "h", "year", "month", "day"]
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR.parent / "ml" / "models" / "best_model.pkl"
+MODEL_PATH = BASE_DIR / "best_model.pkl"
 
 model = None
 model_error: Optional[str] = None
