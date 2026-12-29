@@ -3,12 +3,16 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
+# Loading the trained machine learning model from the models file folder
+BASE_DIR = Path(__file__).resolve().parent
 BASE_DIR = Path(__file__).resolve().parent
 
 MODEL_PATH = BASE_DIR / "models" / "best_model.pkl"
 
 model = joblib.load(MODEL_PATH)
 
+# Taking asteroids details as a input from the user
+print("\n------- COSMICWATCH ML ASTEROID PREDICTION --------")
 print("\n------- COSMICWATCH ML ASTEROID PREDICTION --------")
 
 dist = float(input("\nEnter asteroid distance (AU): "))
@@ -29,6 +33,8 @@ asteroid_data = pd.DataFrame([{
     "day": day
 }])
 
+# Predicts the relative velocity of asteroids and display the result
+prediction = model.predict(asteroid_data)
 prediction = model.predict(asteroid_data)
 
 print("\n--------- PREDICTION RESULT ----------")
